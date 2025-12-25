@@ -1,0 +1,25 @@
+---
+title: 快速部署模型服务
+description: BingoAIDrive企业用户快速部署AI模型服务指南。
+---
+
+## 步骤
+
+<Steps>
+  <Step title="上传模型文件">
+    在“模型管理”页面，点击“上传模型”，选择本地模型文件。
+  </Step>
+  <Step title="配置服务信息">
+    填写模型名称、版本等信息，选择适配算力资源。
+  </Step>
+  <Step title="一键部署">
+    点击“立即部署”，等待服务上线通知。
+  </Step>
+  <Step title="调用模型服务">
+    ````bash
+    curl -H "Authorization: Bearer YOUR_API_KEY" \
+         -d '{"input": "你好"}' \
+         https://api.bingoaidrive.com/v1/inference
+    ````
+  </Step>
+</Steps>

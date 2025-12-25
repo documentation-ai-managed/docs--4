@@ -1,0 +1,209 @@
+---
+title: Authentication and Permissions
+description: Learn how to secure access to BingoAIDrive with robust authentication methods and manage user permissions effectively.
+---
+
+## Overview
+
+Secure your BingoAIDrive platform access with multiple authentication options, including API keys, OAuth 2.0, and token-based methods. These integrate seamlessly with enterprise identity providers. Combine them with role-based access control (RBAC) to manage permissions across teams and projects.
+
+BingoAIDrive enforces secure calling of AI services through standardized headers and compliance features like audit logs and IP whitelisting. Follow these guides to set up authentication and avoid common pitfalls.
+
+<Callout kind="info">
+  Generate all credentials from the [dashboard](https://dashboard.example.com/settings/api) after account creation.
+</Callout>
+
+## Authentication Methods
+
+Choose the method that fits your integration needs. API keys suit simple server-to-server calls, OAuth enables user delegation, and tokens handle short-lived sessions.
+
+<Tabs>
+  <Tab title="API Keys" icon="key">
+
+    Create API keys in the dashboard under **Settings > API Keys**. Use them in the `Authorization` header.
+
+    <ParamField header="X-API-Key" param-type="string" required="true">
+      Your secret API key, prefixed with `bingoai_`. Example: `bingoai_sk-abc123def456`.
+    </ParamField>
+
+    <CodeGroup tabs="JavaScript,Python,cURL">
+      ````javascript
+      const response = await fetch('https://api.example.com/v1/models', {
+        headers: {
+          'X-API-Key': 'bingoai_sk-your-key-here',
+          'Content-Type': 'application/json'
+        }
+      });
+      ````
+
+      ````python
+      import requests
+
+      response = requests.get(
+        'https://api.example.com/v1/models',
+        headers={'X-API-Key': 'bingoai_sk-your-key-here'}
+      )
+      ````
+
+      ````bash
+      curl https://api.example.com/v1/models \
+        -H "X-API-Key: bingoai_sk-your-key-here"
+      ````
+    </CodeGroup>
+
+  </Tab>
+
+  <Tab title="OAuth 2.0" icon="shield">
+
+    Integrate with OAuth for delegated access. Register your app at `https://auth.example.com/apps` to get `client_id` and `client_secret`.
+
+    <ParamField query="client_id" param-type="string" required="true">
+      Your OAuth client ID.
+    </ParamField>
+
+    <ParamField query="redirect_uri" param-type="string" required="false">
+      Callback URL for authorization code flow.
+    </ParamField>
+
+    Follow the standard authorization code flow:
+
+    1. Redirect users to `https://auth.example.com/oauth/authorize?client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_URI&scope=read write`.
+    2. Exchange code for tokens at `/oauth/token`.
+
+    <Request tabs="JavaScript,Python" show-lines="false">
+      ````javascript
+      const tokenResponse = await fetch('https://auth.example.com/oauth/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          client_id: 'your_client_id',
+          client_secret: 'your_client_secret',
+          code: 'auth_code_from_redirect',
+          redirect_uri: 'https://yourapp.com/callback'
+        })
+      });
+      ````
+
+      ````python
+      import requests
+
+      data = {
+        'grant_type': 'authorization_code',
+        'client_id': 'your_client_id',
+        'client_secret': 'your_client_secret',
+        'code': 'auth_code_from_redirect',
+        'redirect_uri': 'https://yourapp.com/callback'
+      }
+      response = requests.post('https://auth.example.com/oauth/token', data=data)
+      ````
+    </Request>
+
+  </Tab>
+
+  <Tab title="Bearer Tokens" icon="lock">
+
+    Use short-lived bearer tokens for session-based access. Refresh them via `/v1/auth/refresh`.
+
+    Include in `Authorization: Bearer <token>`.
+
+    <ParamField header="Authorization" param-type="string" required="true">
+      Bearer token format: `Bearer bingoai_tk-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`.
+    </ParamField>
+
+    <ResponseField name="access_token" field-type="string" required="true">
+      JWT token valid for 1 hour.
+    </ResponseField>
+
+    <ResponseField name="refresh_token" field-type="string" required="false">
+      Use to obtain new access tokens.
+    </ResponseField>
+
+  </Tab>
+</Tabs>
+
+## Role-Based Access Control
+
+Manage permissions with RBAC at organization, team, and project levels. Assign roles to control access to models, inference endpoints, and billing.
+
+<Columns cols={3}>
+  <Card title="Admin" icon="shield" horizontal>
+    Full access: Manage users, billing, and platform settings.
+  </Card>
+
+  <Card title="Developer" icon="code">
+    Create projects, deploy models, and run inferences.
+  </Card>
+
+  <Card title="Viewer" icon="eye">
+    Read-only: View dashboards and logs.
+  </Card>
+</Columns>
+
+Configure roles via API or dashboard:
+
+```javascript
+await fetch('https://api.example.com/v1/teams/{team_id}/members/{user_id}/role', {
+  method: 'PATCH',
+  headers: {
+    'Authorization': 'Bearer your-token',
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({ role: 'developer' })
+});
+```
+
+## Setup Steps
+
+Follow these steps to enable authentication for your first project.
+
+<Steps>
+  <Step title="Create API Key" icon="key">
+    Navigate to **Settings > API Keys** in the dashboard.
+    
+    Click **Generate New Key**, name it, and copy the value immediately.
+  </Step>
+
+  <Step title="Whitelist IP Addresses" icon="globe">
+    Under **Security > IP Whitelist**, add your server's public IPs.
+    
+    <Callout kind="tip">
+      Use `0.0.0.0/0` for testing only; restrict in production.
+    </Callout>
+  </Step>
+
+  <Step title="Test Integration" icon="play">
+    Run a test call to list models:
+    
+    ````bash
+    curl https://api.example.com/v1/models \
+      -H "X-API-Key: bingoai_sk-your-key-here"
+    ````
+    
+    Expect a `200 OK` with model list.
+  </Step>
+
+  <Step title="Enable RBAC" icon="users">
+    Invite team members via **Teams > Members** and assign roles.
+  </Step>
+</Steps>
+
+## Security Best Practices
+
+<Expandable title="Enterprise Integration Tips" default-open="true">
+
+- Rotate keys monthly using `/v1/api-keys/rotate`.
+- Enable MFA on all accounts.
+- Use VPC peering for private API access.
+- Monitor logs at `https://dashboard.example.com/logs`.
+- Comply with GDPR/SOC2 via data residency options.
+
+</Expandable>
+
+<Callout kind="alert">
+  Never expose keys in client-side code or public repos. Use environment variables like `BINGOAI_API_KEY`.
+</Callout>
+
+<Callout kind="success">
+  Ready to build? Check the [Quickstart](/quickstart) for your first AI inference.
+</Callout>

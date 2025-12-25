@@ -1,0 +1,157 @@
+---
+title: Core Concepts and Architecture
+description: Understand the foundational elements of BingoAIDrive, including model lifecycle management and unified computing scheduling.
+---
+
+## Overview
+
+BingoAIDrive provides a unified platform for building and deploying AI applications. You manage models through their full lifecycle, leverage efficient inference services with OpenAI-compatible interfaces, and scale operations using virtualization and cloud-native architectures. Unified resource scheduling ensures optimal performance across diverse workloads.
+
+<Callout kind="info">
+  These core concepts form the foundation for all BingoAIDrive operations. Familiarize yourself with them before diving into specific workflows.
+</Callout>
+
+## Key Concepts
+
+Explore the foundational pillars of BingoAIDrive visually.
+
+<Columns cols={2}>
+  <Card title="Model Lifecycle" icon="cpu" href="#model-lifecycle">
+    Handle training, deployment, and monitoring in a unified flow.
+  </Card>
+  <Card title="Inference Services" icon="zap" href="#inference-services">
+    Deploy models with high-performance, OpenAI-compatible APIs.
+  </Card>
+  <Card title="Dual-Engine Architecture" icon="layers" href="#architecture">
+    Combine virtualization and cloud-native for flexibility.
+  </Card>
+  <Card title="Unified Scheduling" icon="settings" href="#scheduling">
+    Dynamically allocate resources for scalable AI tasks.
+  </Card>
+</Columns>
+
+## Dual-Engine Architecture
+
+BingoAIDrive uses a virtualization and cloud-native dual-engine setup. Virtualization handles isolated environments for sensitive workloads, while cloud-native components enable auto-scaling and resilience.
+
+```mermaid
+graph TD
+    A[User Apps] --> B[API Gateway]
+    B --> C[Virtualization Engine]
+    B --> D[Cloud-Native Engine]
+    C --> E[Model Services]
+    D --> E
+    E --> F[Unified Scheduler]
+    F --> G[Compute Resources]
+```
+
+This architecture supports seamless transitions between engines based on your needs.
+
+## Model Lifecycle Management
+
+Manage models end-to-end with these steps.
+
+<Steps>
+  <Step title="Training" icon="brain">
+    Upload datasets and train models using distributed compute.
+  </Step>
+  <Step title="Deployment" icon="rocket">
+    Package and deploy models as scalable services.
+  </Step>
+  <Step title="Monitoring" icon="activity">
+    Track metrics like latency and accuracy in real-time.
+  </Step>
+</Steps>
+
+<Tabs>
+  <Tab title="Training Example" icon="code">
+    Start training with a simple configuration.
+    
+````json
+{
+  "model_name": "my-llm",
+  "dataset": "s3://bucket/training-data",
+  "epochs": 10,
+  "gpus": 4
+}
+````
+  </Tab>
+  <Tab title="Deployment" icon="upload">
+    Deploy via API.
+    
+````bash
+curl -X POST https://api.example.com/v1/models/deploy \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{"model_id": "my-llm", "replicas": 3}'
+````
+  </Tab>
+</Tabs>
+
+## Inference Services
+
+Access models through efficient, OpenAI-compatible endpoints. You send requests to standardized interfaces for consistent integration.
+
+<CodeGroup tabs="JavaScript,Python">
+  ```javascript
+  const response = await fetch('https://api.example.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer YOUR_API_KEY',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: 'my-llm',
+      messages: [{ role: 'user', content: 'Hello, AI!' }]
+    })
+  });
+  const data = await response.json();
+  console.log(data.choices[0].message.content);
+  ```
+  ```python
+  import requests
+  
+  response = requests.post(
+      'https://api.example.com/v1/chat/completions',
+      headers={
+          'Authorization': 'Bearer YOUR_API_KEY',
+          'Content-Type': 'application/json'
+      },
+      json={
+          'model': 'my-llm',
+          'messages': [{'role': 'user', 'content': 'Hello, AI!'}]
+      }
+  )
+  print(response.json()['choices'][0]['message']['content'])
+  ```
+</CodeGroup>
+
+<Callout kind="tip">
+  All endpoints support streaming responses. Add `"stream": true` to your payload for real-time output.
+</Callout>
+
+## Unified Resource Scheduling
+
+<Expandable title="How Scheduling Works" default-open="true">
+  BingoAIDrive's scheduler dynamically allocates GPUs, CPUs, and memory. You define resource pools and policies to match workloads.
+  
+  | Resource Type | Auto-Scale | Priority |
+  |---------------|------------|----------|
+  | GPU           | Yes       | High    |
+  | CPU           | Yes       | Medium  |
+  | Memory        | Yes       | Low     |
+  
+  Policies ensure critical inference jobs receive priority during peak loads.
+</Expandable>
+
+<Expandable title="Advanced Policies">
+  Customize with YAML configurations for fine-grained control.
+  
+````yaml
+scheduling:
+  policy: fair-share
+  gpu_quota: 80
+  inference_priority: high
+````
+</Expandable>
+
+These concepts enable you to build secure, scalable AI applications efficiently.

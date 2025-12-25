@@ -1,0 +1,25 @@
+---
+title: 推理服务不可用
+description: 快速修复模型推理服务不可用问题。
+---
+
+## 常见症状
+
+- 返回错误：Service Unavailable
+- 响应超时，无法获取推理结果
+
+## 处理流程
+
+<Steps>
+  <Step title="检查服务状态">
+    ````bash
+    curl -I https://api.bingoaidrive.com/health
+    ````
+  </Step>
+  <Step title="确认算力资源充足">
+    登录平台，查看资源监控，释放或扩容必要算力。
+  </Step>
+  <Step title="重启模型服务">
+    控制台中选择需要重启的模型服务，点击“重启”。
+  </Step>
+</Steps>

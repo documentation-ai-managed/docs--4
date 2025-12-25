@@ -1,0 +1,20 @@
+---
+title: 如何获取API访问密钥？
+description: BingoAIDrive平台API认证方法。
+---
+
+## 获取方式
+
+- 登录BingoAIDrive企业控制台
+- 进入【个人中心】-【API密钥管理】
+- 点击“生成新密钥”
+- 复制密钥并妥善保存
+
+## 使用示例
+
+```bash
+curl -H "Authorization: Bearer YOUR_API_KEY" \
+     https://api.bingoaidrive.com/v1/models
+```
+
+<Callout kind="tip">每个密钥仅展示一次，遗失需重新生成。</Callout>
